@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Paragraph Quiz Generator</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(120deg,#89f7fe,#66a6ff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.box{
+    background:white;
+    width:500px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.25);
+    text-align:center;
+}
+
+textarea{
+    width:95%;
+    height:120px;
+    padding:10px;
+    border-radius:10px;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+}
+
+button{
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#45a049;
+}
+
+.flashcard{
+    display:none;
+    margin-top:20px;
+    padding:15px;
+    border-radius:12px;
+    background:#f4f4f4;
+    border:2px dashed #4CAF50;
+}
+
+</style>
+</head>
+<body>
+
+<div class="box">
+
+<h2>Paragraph Quiz Generator</h2>
+
+<textarea id="para" placeholder="Paste paragraph here..."></textarea><br>
+<button onclick="generateQuiz()">Generate Quiz</button>
+
+<div id="quizArea" style="display:none;">
+    <h3 id="question"></h3>
+    <input type="text" id="answer" placeholder="Type answer or 'stop'">
+    <br>
+    <button onclick="nextQ()">Submit</button>
+</div>
+
+<div id="flashcard" class="flashcard"></div>
+
+</div>
+
+<script>
+
+let questions = [];
+let index = 0;
+let answers = [];
+
+function generateQuiz(){
+
+    let text = document.getElementById("para").value.trim();
+
+    if(text === ""){
+        alert("Enter paragraph first");
+        return;
+    }
+
+    // split sentences
+    let sentences = text.split(/[.?!]/).filter(s=>s.trim()!="");
+
+    questions = sentences.map(s=>{
+        let words = s.trim().split(" ");
+        let keyword = words[Math.floor(words.length/2)];
+        return {
+            q:"What is meant by: '"+keyword+"' ?",
+            a:s.trim()
+        };
+    });
+
+    document.getElementById("quizArea").style.display="block";
+    index = 0;
+    loadQ();
+}
+
+function loadQ(){
+    if(index < questions.length){
+        document.getElementById("question").innerText =
+            questions[index].q;
+    } else {
+        showFlashcard();
+    }
+}
+
+function nextQ(){
+
+    let input = document.getElementById("answer").value.trim();
+
+    if(input.toLowerCase() === "stop"){
+        showFlashcard();
+        return;
+    }
+
+    answers.push({
+        q:questions[index].q,
+        user:input,
+        correct:questions[index].a
+    });
+
+    index++;
+    document.getElementById("answer").value="";
+    loadQ();
+}
+
+function showFlashcard(){
+
+    document.getElementById("quizArea").style.display="none";
+
+    let html = "<h3>Flashcard Summary</h3>";
+
+    answers.forEach((item,i)=>{
+        html += `
+        <p>
+        <b>Q${i+1}:</b> ${item.q}<br>
+        <b>Your:</b> ${item.user}<br>
+        <b>Answer:</b> ${item.correct}
+        </p>`;
+    });
+
+    document.getElementById("flashcard").innerHTML = html;
+    document.getElementById("flashcard").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
